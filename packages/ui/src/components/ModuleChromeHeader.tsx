@@ -1,3 +1,4 @@
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Logo } from './Logo';
 import { CampusModuleIcon, type CampusModuleId } from './CampusModuleIcon';
 import { CampusNavIcon } from './CampusNavIcon';
@@ -26,7 +27,7 @@ interface ModuleChromeHeaderProps {
 
 const navClass = (active: boolean) =>
   cn(
-    'rounded-full px-3 py-1.5 text-sm font-semibold transition',
+    'whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold transition lg:px-3 lg:text-sm',
     active ? 'bg-ink text-white' : 'text-mut hover:bg-bg hover:text-ink',
   );
 
@@ -47,12 +48,17 @@ export const ModuleChromeHeader = ({
   onToggleMenu,
   onToggleCollapsed,
   isActive,
-}: ModuleChromeHeaderProps) => (
+}: ModuleChromeHeaderProps) => {
+  const tabletPrimary = nav.slice(0, 1);
+  const tabletOverflow = nav.slice(1);
+  const tabletMoreActive = tabletOverflow.some((item) => isActive(item.href));
+
+  return (
   <header className="sticky top-0 z-30 border-b border-line/80 bg-white/85 backdrop-blur-md">
-    <div className="flex flex-wrap items-center gap-3 px-4 py-3 md:px-6">
+    <div className="flex flex-nowrap items-center gap-2 px-4 py-2.5 md:px-6 md:py-3 lg:gap-3">
       <button
         type="button"
-        className="h-10 rounded-full border border-line px-3 text-sm font-semibold md:hidden"
+        className="h-9 min-w-[4.25rem] shrink-0 whitespace-nowrap rounded-full border border-line px-3 text-sm font-semibold md:hidden"
         onClick={onToggleMenu}
         aria-expanded={open}
         aria-controls="campus-sidebar"
@@ -62,7 +68,7 @@ export const ModuleChromeHeader = ({
       </button>
       <button
         type="button"
-        className="hidden h-10 w-10 items-center justify-center rounded-full border border-line text-ink hover:border-primary md:inline-flex"
+        className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-ink hover:border-primary md:inline-flex"
         onClick={onToggleCollapsed}
         aria-expanded={!collapsed}
         aria-controls="campus-sidebar"
@@ -70,19 +76,63 @@ export const ModuleChromeHeader = ({
       >
         <CampusNavIcon name={collapsed ? 'expand' : 'collapse'} />
       </button>
-      <a href={homeHref} className="flex min-w-0 shrink-0 items-center gap-3 text-ink">
+      <a href={homeHref} className="flex min-w-0 flex-1 items-center gap-2 text-ink sm:gap-2.5 md:flex-none md:shrink-0 lg:gap-3">
         <Logo size={32} />
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-bg text-ink">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-bg text-ink md:hidden lg:flex lg:h-10 lg:w-10">
           {moduleId ? <CampusModuleIcon name={moduleId} className="h-5 w-5" /> : emoji}
         </span>
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1 md:flex-initial">
           <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-mut">
             Campuz360
           </span>
-          <span className="block truncate text-base font-extrabold tracking-tight">{title}</span>
+          <span className="block truncate text-sm font-extrabold tracking-tight sm:text-base">{title}</span>
         </span>
       </a>
-      <nav className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1.5">
+      <nav aria-label="Tablet navigation" className="hidden min-w-0 flex-1 items-center justify-end gap-1 md:flex lg:hidden">
+        <a href={platformHref} aria-current={homeCurrent ? 'page' : undefined} className={navClass(homeCurrent)}>
+          Home
+        </a>
+        {tabletPrimary.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <a key={`${item.href}-${item.label}`} href={item.href} aria-current={active ? 'page' : undefined} className={navClass(active)}>
+              {item.label}
+            </a>
+          );
+        })}
+        {tabletOverflow.length > 0 ? (
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button type="button" aria-label="More navigation links" className={cn(navClass(tabletMoreActive), 'inline-flex items-center gap-1')}>
+                More
+                <span aria-hidden="true" className="text-[10px]">▾</span>
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content side="bottom" align="end" sideOffset={8} className="z-40 min-w-[11rem] rounded-2xl border border-line bg-card p-1.5 shadow-xl">
+                {tabletOverflow.map((item) => {
+                  const active = isActive(item.href);
+                  return (
+                    <DropdownMenu.Item key={`${item.href}-${item.label}`} asChild>
+                      <a
+                        href={item.href}
+                        aria-current={active ? 'page' : undefined}
+                        className={cn(
+                          'block rounded-xl px-3 py-2 text-sm font-semibold outline-none transition focus:bg-bg',
+                          active ? 'bg-ink text-white' : 'text-mut hover:bg-bg hover:text-ink',
+                        )}
+                      >
+                        {item.label}
+                      </a>
+                    </DropdownMenu.Item>
+                  );
+                })}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+        ) : null}
+      </nav>
+      <nav aria-label="Primary navigation" className="hidden min-w-0 flex-1 flex-wrap items-center justify-end gap-1.5 lg:flex">
         <a
           href={platformHref}
           aria-current={homeCurrent ? 'page' : undefined}
@@ -108,4 +158,5 @@ export const ModuleChromeHeader = ({
     </div>
     <div className="h-0.5" style={{ background: color }} aria-hidden="true" />
   </header>
-);
+  );
+};

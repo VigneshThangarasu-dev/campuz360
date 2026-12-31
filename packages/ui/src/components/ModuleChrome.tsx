@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { CampusFooter } from './CampusFooter';
 import { CampusSidebar } from './CampusSidebar';
+import { MobileBottomNav } from './MobileBottomNav';
 import { ModuleChromeHeader } from './ModuleChromeHeader';
 import { cn } from '../lib/cn';
 import { useCampusSidebarCollapsed } from '../lib/useCampusSidebarCollapsed';
@@ -100,7 +101,7 @@ export const ModuleChrome = ({
   }, [open]);
 
   return (
-    <div className={cn('min-h-screen bg-bg', className)}>
+    <div className={cn('min-h-screen bg-bg pb-24 md:pb-0', className)}>
       <div className="flex min-h-screen">
         <div className="md:sticky md:top-0 md:h-screen md:self-start">
           <CampusSidebar
@@ -143,6 +144,12 @@ export const ModuleChrome = ({
           />
         </div>
       </div>
+      <MobileBottomNav
+        platformHref={platformHref}
+        nav={nav}
+        homeCurrent={homeCurrent}
+        isActive={(href) => isCurrentHref(currentPath, href, candidates)}
+      />
       {open ? (
         <button
           type="button"

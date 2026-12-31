@@ -6,7 +6,7 @@ interface LeaveWorkflowChartProps {
 }
 
 export const LeaveWorkflowChart = ({ steps }: LeaveWorkflowChartProps) => (
-  <div className="overflow-x-auto rounded-[28px] border border-line bg-white p-5 shadow-[0_16px_40px_-28px_rgba(15,23,42,0.55)]">
+  <div className="overflow-x-auto rounded-[28px] border border-line bg-card p-4 shadow-[0_16px_40px_-28px_rgba(15,23,42,0.55)] sm:p-5">
     <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-mut">Approval flow</p>
     <ol className="mt-4 flex min-w-[36rem] items-stretch gap-0">
       {steps.map((step, index) => (
@@ -29,12 +29,12 @@ const StepNode = ({ state, label }: { state: PipelineStepState; label: string })
     state === 'current'
       ? 'ring-4 ring-primary/25 border-primary bg-primary text-white'
       : state === 'complete'
-        ? 'border-success bg-[#e3f7ec] text-success'
+        ? 'border-success bg-success/15 text-success'
         : state === 'rejected'
-          ? 'border-danger bg-[#fde8ee] text-danger'
+          ? 'border-danger bg-danger/15 text-danger'
           : state === 'skipped'
             ? 'border-line bg-bg text-mut opacity-60'
-            : 'border-line bg-white text-mut';
+            : 'border-line bg-card text-mut';
 
   return (
     <div
