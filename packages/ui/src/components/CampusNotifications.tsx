@@ -81,7 +81,7 @@ export const CampusNotifications = ({
           aria-label="Recent notifications"
           className={cn(
             'z-40 overflow-hidden rounded-2xl border border-line bg-card shadow-lg',
-            'fixed inset-x-4 top-[7rem]',
+            'fixed inset-x-4 top-[4.75rem]',
             'md:absolute md:inset-x-auto md:right-0 md:top-full md:mt-2 md:w-[22rem]',
           )}
         >
