@@ -77,7 +77,7 @@ export async function joinCommunity(formData: FormData) {
     }
     const { data: rejoined, error: rejoinError } = await supabase
       .from('sphere_memberships')
-      .update({ status: nextStatus })
+      .update({ status: nextStatus, role: 'member' })
       .eq('id', existing.id).eq('user_id', user.id).eq('status', 'inactive')
       .select('id').maybeSingle();
     if (rejoinError) return mapSphereDbError('join', rejoinError);

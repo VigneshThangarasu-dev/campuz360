@@ -33,6 +33,8 @@ create policy "memberships_update_mods"
     )
   );
 
+grant update (status, role) on public.sphere_memberships to authenticated;
+
 drop policy if exists "memberships_rejoin_self" on public.sphere_memberships;
 create policy "memberships_rejoin_self"
   on public.sphere_memberships for update to authenticated
@@ -43,6 +45,7 @@ create policy "memberships_rejoin_self"
   )
   with check (
     user_id = auth.uid()
+    and role = 'member'
     and status = (
       select case when c.is_private then 'pending' else 'active' end
       from public.sphere_communities c

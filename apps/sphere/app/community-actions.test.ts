@@ -141,7 +141,7 @@ describe('createCommunityAction & joinCommunityAction (SPH-01)', () => {
       ),
     });
     const res = await joinCommunityAction(fd({ communityId: COMMUNITY_ID }));
-    expect(updateMock).toHaveBeenCalledWith({ status: 'pending' });
+    expect(updateMock).toHaveBeenCalledWith({ status: 'pending', role: 'member' });
     expect(res).toMatchObject({ ok: true, title: 'Join request sent', tone: 'warning' });
   });
 });
