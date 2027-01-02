@@ -12,7 +12,7 @@ alter table public.sphere_memberships
   add constraint sphere_memberships_status_check
   check (status in ('active', 'pending', 'rejected', 'inactive'));
 
--- Restrict direct table updates to pending join-request decisions only.
+-- Restrict direct table updates to pending join-request decisions or self-rejoin from inactive.
 drop policy if exists "memberships_update_mods" on public.sphere_memberships;
 create policy "memberships_update_mods"
   on public.sphere_memberships for update to authenticated
@@ -30,6 +30,23 @@ create policy "memberships_update_mods"
       public.has_permission(auth.uid(), 'sphere.moderate')
       or public.has_permission(auth.uid(), 'sphere.admin')
       or public.sphere_is_active_moderator(sphere_memberships.community_id)
+    )
+  );
+
+drop policy if exists "memberships_rejoin_self" on public.sphere_memberships;
+create policy "memberships_rejoin_self"
+  on public.sphere_memberships for update to authenticated
+  using (
+    user_id = auth.uid()
+    and status = 'inactive'
+    and public.has_permission(auth.uid(), 'sphere.access')
+  )
+  with check (
+    user_id = auth.uid()
+    and status = (
+      select case when c.is_private then 'pending' else 'active' end
+      from public.sphere_communities c
+      where c.id = sphere_memberships.community_id
     )
   );
 

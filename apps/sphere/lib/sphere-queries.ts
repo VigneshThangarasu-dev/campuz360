@@ -52,13 +52,18 @@ export async function loadCommunitiesDirectory({
     (memberships ?? []).map(({ community_id, status }) => [community_id, status]),
   );
 
+  const directoryError = communitiesError ?? membershipsError;
+
   return {
     communities: ((communities ?? []) as unknown) as CommunityRow[],
     totalCount: count ?? 0,
     permissions,
     membershipStatusByCommunity,
-    loadError: communitiesError
-      ? communitiesError.message || 'Could not load communities. Please try again in a moment.'
+    loadError: directoryError
+      ? directoryError.message ||
+        (communitiesError
+          ? 'Could not load communities. Please try again in a moment.'
+          : 'Could not load your community memberships.')
       : null,
   };
 }

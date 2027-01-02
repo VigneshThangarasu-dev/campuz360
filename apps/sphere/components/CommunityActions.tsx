@@ -29,8 +29,7 @@ export function CommunityActions({
   const hasStatus =
     membershipStatus === 'pending' ||
     membershipStatus === 'active' ||
-    membershipStatus === 'rejected' ||
-    membershipStatus === 'inactive';
+    membershipStatus === 'rejected';
   return (
     <>
       <Button asChild size="sm">
